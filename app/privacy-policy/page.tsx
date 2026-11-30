@@ -82,7 +82,7 @@ export default function PrivacyPolicyPage() {
         </p>
         <p>
           VXSWEAR is an online-only store based in Karachi, Pakistan, delivering nationwide. Our
-          operations address is: Online-Only Store — Based in Karachi, Pakistan (Nationwide Delivery).
+          dispatch and operations address is: House No L39, Sector No 42, Korangi No 3, Karachi.
           You can reach our team on WhatsApp or phone at +92 308 2768726, Monday to Saturday,
           11:00–19:00 PKT.
         </p>

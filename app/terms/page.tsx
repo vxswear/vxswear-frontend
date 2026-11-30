@@ -91,9 +91,10 @@ export default function TermsPage() {
           exclusive jurisdiction over any dispute.
         </p>
         <p>
-          VXSWEAR is an online-only store based in Karachi, Pakistan, delivering nationwide
-          (Online-Only Store — Based in Karachi, Pakistan). Questions about these terms? Email
-          vxswear@gmail.com or message us on WhatsApp at +92 308 2768726.
+          VXSWEAR is an online-only store based in Karachi, Pakistan, delivering nationwide. Our
+          dispatch and operations address is House No L39, Sector No 42, Korangi No 3, Karachi.
+          Questions about these terms? Email vxswear@gmail.com or message us on WhatsApp at
+          +92 308 2768726.
         </p>
       </PolicySection>
     </PageShell>
