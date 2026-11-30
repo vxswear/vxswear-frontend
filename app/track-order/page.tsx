@@ -13,9 +13,6 @@ import type { Order } from '@/lib/types'
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 const ORDER_NUMBER_PATTERN = /^vxs-\d{5,}$/i
 
-const DEMO_ORDER = 'VXS-48211'
-const DEMO_PHONE = '0300-1234561'
-
 function paymentLabel(order: Order) {
   return order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online Payment'
 }
@@ -78,9 +75,6 @@ export default function TrackOrderPage() {
       <div className="max-w-3xl">
         <p className="leading-relaxed text-muted">
           Enter the order number from your confirmation and the phone number you used at checkout.
-        </p>
-        <p className="mt-3 font-sans text-[10px] uppercase tracking-wide2 text-muted">
-          Try the demo order — {DEMO_ORDER} · {DEMO_PHONE}
         </p>
 
         <form onSubmit={onSubmit} className="mt-10 grid gap-7 sm:grid-cols-[1fr_1fr_auto] sm:items-end">

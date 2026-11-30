@@ -7,7 +7,7 @@ import type {
   Product,
   SiteContent,
 } from './types'
-import { makeOrderNumber, shippingFor, SHIPPING, CLUB_MEMBERSHIP_PRICE } from './utils'
+import { shippingFor, SHIPPING, CLUB_MEMBERSHIP_PRICE } from './utils'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1'
 const TIMEOUT = 2500
@@ -433,74 +433,24 @@ export function computeTotals(opts: {
  * Orders
  * ------------------------------------------------------------------ */
 
+/**
+ * Place an order against the API. There is deliberately NO local fallback: a
+ * failed request throws the real error so checkout surfaces an honest message
+ * instead of ever fabricating an "Order Confirmed" that the server never saw.
+ * A confirmed order is mirrored locally only so /account can list it on this
+ * device — that mirror is a cache of a real order, never a fake one.
+ */
 export async function createOrder(payload: ApiOrderPayload): Promise<Order> {
-  try {
-    const remote = await request<Order>('/orders', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    })
-    if (remote?.orderNumber) {
-      const local = localOrders()
-      saveLocalOrders([remote, ...local])
-      return remote
-    }
-    throw new Error('bad payload')
-  } catch {
-    return buildLocalOrder(payload)
+  const remote = await request<Order>(
+    '/orders',
+    { method: 'POST', body: JSON.stringify(payload) },
+    WRITE_TIMEOUT,
+  )
+  if (!remote?.orderNumber) {
+    throw new Error('The server did not confirm your order. Please try again.')
   }
-}
-
-export function buildLocalOrder(payload: ApiOrderPayload): Order {
-  // Resolve each line's price against the catalogue at member-or-regular rate.
-  const isMember = Boolean(payload.addMembershipToOrder)
-  const items = payload.items.map((item) => {
-    const product = localProducts().find((p) => p.slug === item.slug)
-    const unitPrice = product ? (isMember ? product.memberPrice : product.regularPrice) : item.price
-    return {
-      ...item,
-      price: unitPrice,
-      regularPrice: product?.regularPrice ?? item.regularPrice ?? unitPrice,
-      memberPrice: product?.memberPrice ?? item.memberPrice ?? unitPrice,
-    }
-  })
-  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0)
-  const coupon = payload.couponCode ? localCoupon(payload.couponCode, subtotal) : null
-  const totals = computeTotals({
-    subtotal,
-    coupon,
-    paymentMethod: payload.paymentMethod,
-    isMember,
-    addMembershipToOrder: payload.addMembershipToOrder,
-  })
-  const collectionMix = items.reduce<Record<string, number>>((acc, item) => {
-    const product = localProducts().find((p) => p.slug === item.slug)
-    const line = product?.collectionLine ?? 'contemporary'
-    acc[line] = (acc[line] ?? 0) + item.qty
-    return acc
-  }, {})
-  const now = new Date().toISOString()
-  const order: Order = {
-    _id: `local-${now}-${Math.random().toString(36).slice(2, 7)}`,
-    orderNumber: makeOrderNumber(),
-    customer: payload.customer,
-    items,
-    collectionMix,
-    vibeMix: collectionMix,
-    paymentMethod: payload.paymentMethod,
-    couponCode: coupon?.code,
-    subtotal: totals.subtotal,
-    membershipFee: totals.membershipFee,
-    shipping: totals.shipping,
-    discount: totals.discount + totals.prepaidDiscount,
-    onlineDiscount: totals.prepaidDiscount,
-    total: totals.total,
-    usedMemberPricing: totals.usedMemberPricing,
-    status: 'pending',
-    timeline: [{ status: 'pending', at: now, note: 'Order placed' }],
-    createdAt: now,
-  }
-  saveLocalOrders([order, ...localOrders()])
-  return order
+  saveLocalOrders([remote, ...localOrders().filter((o) => o.orderNumber !== remote.orderNumber)])
+  return remote
 }
 
 export async function trackOrder(orderNumber: string, phone: string): Promise<Order | null> {
@@ -921,6 +871,9 @@ export function demoOrders(): Order[] {
 }
 
 export function ensureDemoOrders() {
+  // Development-only convenience. In production the admin console and /account
+  // must reflect the real database only — never fabricated orders.
+  if (process.env.NODE_ENV === 'production') return
   if (!isBrowser()) return
   if (localOrders().length === 0) saveLocalOrders(demoOrders())
 }

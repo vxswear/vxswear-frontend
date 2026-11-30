@@ -313,7 +313,7 @@ export default function CheckoutPage() {
                       rows={3}
                       autoComplete="street-address"
                       aria-invalid={Boolean(showError('address'))}
-                      placeholder="House 12-B, Street 4, Block C, DHA Phase 5"
+                      placeholder="House / flat no, street, area, landmark"
                       className="field resize-none"
                     />
                   </FieldRow>

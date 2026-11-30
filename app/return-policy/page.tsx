@@ -92,6 +92,10 @@ export default function ReturnPolicyPage() {
           which we will ask for your account details.
         </p>
         <p>Delivery charges are non-refundable unless the fault was ours.</p>
+        <p>
+          VXSWEAR is an online-only store. Our dispatch and operations address is House No L39, Sector
+          No 42, Korangi No 3, Karachi. Email vxswear@gmail.com or WhatsApp +92 308 2768726.
+        </p>
       </PolicySection>
     </PageShell>
   )

@@ -95,6 +95,10 @@ export default function ShippingPolicyPage() {
           Redelivery to a corrected address may incur an additional courier charge. If you need to change
           an address, message us on WhatsApp at +92 308 2768726 as soon as possible.
         </p>
+        <p>
+          VXSWEAR is an online-only store. Our dispatch and operations address is House No L39, Sector
+          No 42, Korangi No 3, Karachi. Email vxswear@gmail.com or WhatsApp +92 308 2768726.
+        </p>
       </PolicySection>
     </PageShell>
   )
