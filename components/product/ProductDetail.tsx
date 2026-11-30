@@ -166,7 +166,12 @@ export default function ProductDetail({
 
             {/* Spec badges */}
             <div className="mt-7 flex flex-wrap gap-2">
-              {[`${product.fabricGsm} GSM`, product.fit, product.fabric, product.colorName].map(
+              {[
+                ...(product.fabricGsm > 0 ? [`${product.fabricGsm} GSM`] : []),
+                product.fit,
+                product.fabric,
+                product.colorName,
+              ].map(
                 (badge) => (
                   <span
                     key={badge}
@@ -374,7 +379,8 @@ export default function ProductDetail({
                                 {product.description}
                                 <br />
                                 <span className="mt-3 block font-sans text-[10px] uppercase tracking-wide2 text-muted">
-                                  {product.fabric} · {product.fabricGsm} GSM
+                                  {product.fabric}
+                                  {product.fabricGsm > 0 ? ` · ${product.fabricGsm} GSM` : ''}
                                 </span>
                               </p>
                             )}

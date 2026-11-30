@@ -18,7 +18,9 @@ function productKeywords(product: Product): string[] {
     product.name,
     product.tagline,
     `${product.colorName} ${product.fabric}`.trim(),
-    `${product.fabricGsm} GSM ${product.category}`,
+    product.fabricGsm > 0
+      ? `${product.fabricGsm} GSM ${product.category}`
+      : product.category,
     'VXSWEAR',
     'Pakistan',
   ]
@@ -33,7 +35,7 @@ export async function generateMetadata({
   const product = await getProduct(params.slug)
   if (!product) return { title: 'Piece not found' }
 
-  const description = `${product.tagline} ${product.fabric}, ${product.fabricGsm} GSM. ${formatPKR(
+  const description = `${product.tagline} ${product.fabric}${product.fabricGsm > 0 ? `, ${product.fabricGsm} GSM` : ''}. ${formatPKR(
     product.regularPrice,
   )} — Club member price ${formatPKR(
     product.memberPrice,

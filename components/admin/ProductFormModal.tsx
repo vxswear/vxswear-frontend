@@ -54,6 +54,7 @@ interface FormState {
   modelInfo: string
   fabric: string
   fabricGsm: string
+  noGsm: boolean
   colorName: string
   colorHex: string
   featured: boolean
@@ -96,6 +97,7 @@ function emptyForm(): FormState {
     modelInfo: '',
     fabric: '',
     fabricGsm: '',
+    noGsm: false,
     colorName: '',
     colorHex: '#000000',
     featured: false,
@@ -123,7 +125,8 @@ function toForm(product: Product): FormState {
     fitType: product.fitType ?? '',
     modelInfo: product.modelInfo ?? '',
     fabric: product.fabric,
-    fabricGsm: String(product.fabricGsm),
+    fabricGsm: product.fabricGsm ? String(product.fabricGsm) : '',
+    noGsm: !product.fabricGsm,
     colorName: product.colorName,
     colorHex: product.colorHex,
     featured: product.featured,
@@ -166,7 +169,7 @@ function validate(form: FormState): Errors {
   }
 
   const gsm = Number(form.fabricGsm)
-  if (!form.fabricGsm.trim() || !Number.isFinite(gsm) || gsm < 50 || gsm > 1000) {
+  if (!form.noGsm && (!form.fabricGsm.trim() || !Number.isFinite(gsm) || gsm < 50 || gsm > 1000)) {
     errors.fabricGsm = 'GSM must be between 50 and 1000.'
   }
 
@@ -343,7 +346,7 @@ export default function ProductFormModal({
       fitType: form.fitType.trim() || undefined,
       modelInfo: form.modelInfo.trim() || undefined,
       fabric: form.fabric.trim(),
-      fabricGsm: Number(form.fabricGsm),
+      fabricGsm: form.noGsm ? 0 : Number(form.fabricGsm),
       colorName: form.colorName.trim(),
       colorHex: form.colorHex.trim() || '#000000',
       sizes: SIZES.map((size) => ({ size, stock: Math.max(0, Number(form.stock[size]) || 0) })),
@@ -566,12 +569,29 @@ export default function ProductFormModal({
 
               <label className="block">
                 <span className="label">Fabric GSM</span>
-                <input
-                  inputMode="numeric"
-                  value={form.fabricGsm}
-                  onChange={(e) => set('fabricGsm', e.target.value)}
-                  className="field font-sans tabular-nums"
-                />
+                <div className="flex items-stretch gap-2">
+                  <input
+                    inputMode="numeric"
+                    value={form.noGsm ? '' : form.fabricGsm}
+                    onChange={(e) => set('fabricGsm', e.target.value)}
+                    disabled={form.noGsm}
+                    placeholder={form.noGsm ? 'No GSM' : undefined}
+                    className="field font-sans tabular-nums disabled:opacity-40"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => set('noGsm', !form.noGsm)}
+                    aria-pressed={form.noGsm}
+                    className={cn(
+                      'shrink-0 border px-4 font-sans text-[10px] uppercase tracking-[0.2em] transition-colors duration-300 ease-vxs',
+                      form.noGsm
+                        ? 'border-accent text-accent'
+                        : 'border-line/25 text-muted hover:text-ink',
+                    )}
+                  >
+                    No GSM
+                  </button>
+                </div>
                 <FieldError message={errors.fabricGsm} />
               </label>
             </div>

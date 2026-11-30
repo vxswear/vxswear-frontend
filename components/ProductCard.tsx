@@ -77,9 +77,11 @@ export default function ProductCard({
               </span>
             </div>
 
-            <span className="pointer-events-none absolute right-3 top-3 bg-canvas/85 px-2.5 py-1 font-sans text-[9px] uppercase tracking-wide2 text-muted backdrop-blur">
-              {product.fabricGsm} GSM
-            </span>
+            {product.fabricGsm > 0 && (
+              <span className="pointer-events-none absolute right-3 top-3 bg-canvas/85 px-2.5 py-1 font-sans text-[9px] uppercase tracking-wide2 text-muted backdrop-blur">
+                {product.fabricGsm} GSM
+              </span>
+            )}
 
             {soldOut && (
               <div className="absolute inset-0 grid place-items-center bg-canvas/70">
